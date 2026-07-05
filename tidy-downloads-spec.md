@@ -10,7 +10,7 @@ Stop Downloads (or any watched folder) from becoming a junk drawer, without sile
 
 - **Rust** — app logic, file system watching, file operations
 - **Tauri** — window/tray shell, packages everything into a native `.app`
-- **HTML/CSS/JS** (plain, no framework needed for v1) — UI for the window
+- **React** - UI for the window
 - **Crates**:
   - `notify` — cross-platform file system watcher
   - `serde` + `serde_json` — for the pending-items list and (later) config
@@ -19,6 +19,7 @@ Stop Downloads (or any watched folder) from becoming a junk drawer, without sile
 ## 3. Core concepts
 
 ### 3.1 Watch toggle
+
 - Global state: `is_watching: bool`, shared via `Arc<Mutex<bool>>` (or a Tauri-managed state struct)
 - Controlled from both the tray menu and the window
 - When off, no `notify` watcher is running — not just ignoring events, the watcher itself isn't created
@@ -26,17 +27,19 @@ Stop Downloads (or any watched folder) from becoming a junk drawer, without sile
 - When toggled off, drop/stop the watcher cleanly
 
 ### 3.2 Categories (v1, hardcoded)
-| Category | Extensions |
-|---|---|
-| Images | png, jpg, jpeg, heic, gif, webp, svg |
-| Documents | pdf, doc, docx, pages, txt, md |
-| Archives | zip, rar, 7z, tar, gz |
-| Installers | dmg, pkg |
-| Other | anything not matched above |
+
+| Category   | Extensions                           |
+| ---------- | ------------------------------------ |
+| Images     | png, jpg, jpeg, heic, gif, webp, svg |
+| Documents  | pdf, doc, docx, pages, txt, md       |
+| Archives   | zip, rar, 7z, tar, gz                |
+| Installers | dmg, pkg                             |
+| Other      | anything not matched above           |
 
 (v2: user-editable rules — see Future work.)
 
 ### 3.3 File lifecycle / state machine
+
 Each detected file moves through these states:
 
 1. **Detected** — `notify` fires a create/rename event
@@ -47,6 +50,7 @@ Each detected file moves through these states:
    - **Skip** → no file operation, log entry added as "skipped"
 
 ### 3.4 Settling / debounce logic
+
 - On file create/rename event, start a short timer (e.g. 1–2 seconds)
 - If no further events for that path occur before the timer fires, treat it as settled and move to Pending
 - If another event fires (e.g. rename from `.crdownload` to `.pdf`), reset the timer using the new path
@@ -55,12 +59,15 @@ Each detected file moves through these states:
 ## 4. UI surfaces
 
 ### 4.1 Tray (menu bar) icon
+
 Right-click menu:
+
 - Start watching / Stop watching (single toggle item, label changes based on state)
 - Open window
 - Quit
 
 ### 4.2 Main window
+
 - **Header**: current watched folder path, watch toggle switch (mirrors tray state)
 - **Pending section**: list of files awaiting a decision, each row shows:
   - filename
